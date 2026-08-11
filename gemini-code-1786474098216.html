@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal & Restaurant Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<base target="_blank">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <div id="app" class="flex-1 flex flex-col">
+        
+        <!-- LOGIN VIEW -->
+        <div id="loginView" class="flex-1 flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+                <div class="text-center mb-8">
+                    <div class="bg-indigo-600 text-white w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-slate-900">Meal Manager Pro</h1>
+                    <p class="text-sm text-slate-500 mt-1">Sign in to test manager & user workflows</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Username</label>
+                        <input type="text" id="usernameInput" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition text-sm" placeholder="e.g. admin or user1">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Password</label>
+                        <input type="password" id="passwordInput" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition text-sm" placeholder="e.g. admin or user1">
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-indigo-100 text-sm">
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                    <p class="font-semibold text-slate-700 mb-1">Quick Test Credentials:</p>
+                    <p>👑 <strong>Manager/Admin:</strong> <code class="bg-slate-200 px-1 py-0.5 rounded">admin</code> / <code class="bg-slate-200 px-1 py-0.5 rounded">admin</code></p>
+                    <p>👤 <strong>User 1:</strong> <code class="bg-slate-200 px-1 py-0.5 rounded">user1</code> / <code class="bg-slate-200 px-1 py-0.5 rounded">user1</code></p>
+                    <p>👤 <strong>User 2:</strong> <code class="bg-slate-200 px-1 py-0.5 rounded">user2</code> / <code class="bg-slate-200 px-1 py-0.5 rounded">user2</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboardView" class="hidden flex-1 flex flex-col">
+            <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+                <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-indigo-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-sm shadow-md">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <span id="appTitle" class="font-bold text-slate-900 text-base">Meal Portal</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p id="userRoleBadge" class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full inline-block"></p>
+                            <p id="userNameDisplay" class="text-xs text-slate-500 font-medium"></p>
+                        </div>
+                        <button onclick="logout()" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 p-2.5 rounded-xl transition text-sm" title="Logout">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 pb-20 space-y-6">
+                
+                <!-- MANAGER VIEW -->
+                <div id="managerPanel" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <i class="fa-solid fa-calendar-days text-indigo-600 mr-2"></i> Setup Menu & Prices (3 Times Daily)
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Select Date</label>
+                                <input type="date" id="managerDate" onchange="loadManagerSchedule()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="mealSlotsContainer">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <h3 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+                                    <span><i class="fa-solid fa-mug-hot text-amber-500 mr-1.5"></i> Breakfast</span>
+                                </h3>
+                                <div>
+                                    <label class="text-xs text-slate-500">Menu / Items</label>
+                                    <input type="text" id="m_breakfast_desc" placeholder="e.g. Eggs, Bread, Tea" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-slate-500">Price (BDT)</label>
+                                    <input type="number" id="m_breakfast_price" placeholder="0.00" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <h3 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+                                    <span><i class="fa-solid fa-sun text-orange-500 mr-1.5"></i> Lunch</span>
+                                </h3>
+                                <div>
+                                    <label class="text-xs text-slate-500">Menu / Items</label>
+                                    <input type="text" id="m_lunch_desc" placeholder="e.g. Rice, Chicken Curry" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-slate-500">Price (BDT)</label>
+                                    <input type="number" id="m_lunch_price" placeholder="0.00" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <h3 class="font-bold text-slate-800 text-sm flex items-center justify-between">
+                                    <span><i class="fa-solid fa-moon text-indigo-500 mr-1.5"></i> Dinner</span>
+                                </h3>
+                                <div>
+                                    <label class="text-xs text-slate-500">Menu / Items</label>
+                                    <input type="text" id="m_dinner_desc" placeholder="e.g. Roti, Beef, Salad" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-slate-500">Price (BDT)</label>
+                                    <input type="number" id="m_dinner_price" placeholder="0.00" class="w-full mt-1 px-3 py-2 bg-white rounded-lg border border-slate-200 text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex justify-end">
+                            <button onclick="saveManagerSchedule()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition shadow-md shadow-indigo-100">
+                                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Day Schedule
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                            <i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-2"></i> Enter Custom Bill / Adjustments Per User
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Select Date</label>
+                                <input type="date" id="billDate" onchange="loadManagerBills()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3 px-4">User</th>
+                                        <th class="py-3 px-4">Selected Meals Cost</th>
+                                        <th class="py-3 px-4">Manager Final Bill Entry (BDT)</th>
+                                        <th class="py-3 px-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="managerBillingTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USER VIEW -->
+                <div id="userPanel" class="hidden space-y-6">
+                    
+                    <!-- Tab Switcher -->
+                    <div class="flex items-center space-x-2 border-b border-slate-200 pb-4">
+                        <button onclick="switchUserTab('daily')" id="tabBtnDaily" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition shadow-sm">
+                            <i class="fa-solid fa-calendar-day mr-1.5"></i> Daily Menu & Selection
+                        </button>
+                        <button onclick="switchUserTab('monthly')" id="tabBtnMonthly" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-calendar-days mr-1.5"></i> Monthly Grid View
+                        </button>
+                    </div>
+
+                    <!-- SUB-VIEW 1: DAILY VIEW -->
+                    <div id="userDailySubView" class="space-y-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                                    <i class="fa-solid fa-calendar-day text-indigo-600 mr-2"></i> Daily Menu & Selection
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Check options you want to consume for the selected date.</p>
+                            </div>
+                            <div class="w-full sm:w-auto">
+                                <input type="date" id="userDate" onchange="loadUserDashboard()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="userMealCards"></div>
+
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                            <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center">
+                                <i class="fa-solid fa-clock-rotate-left text-indigo-600 mr-2"></i> Day-wise Log of Bill and Menu
+                            </h3>
+                            <div id="userDailyLogContainer" class="space-y-3"></div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900 flex items-center">
+                                        <i class="fa-solid fa-table text-indigo-600 mr-2"></i> Monthly Bill Statement (Day 1 to Present)
+                                    </h3>
+                                    <p class="text-xs text-slate-500">Column headings: Date, Breakfast, Lunch, Dinner, Total Daily Amount, and Final Bill.</p>
+                                </div>
+                                <span id="currentMonthLabel" class="text-xs bg-indigo-50 text-indigo-700 border border-indigo-100 px-3 py-1 rounded-full font-bold self-start sm:self-auto"></span>
+                            </div>
+
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[500px]">
+                                <table id="monthlyStatementTable" class="w-full text-left border-collapse text-xs whitespace-nowrap"></table>
+                            </div>
+
+                            <div class="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Accumulated Grand Total (BDT):</span>
+                                <span id="grandTotalDisplay" class="text-lg font-extrabold text-emerald-600">0.00 BDT</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-VIEW 2: MONTHLY GRID PAGE -->
+                    <div id="userMonthlySubView" class="hidden space-y-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                                    <i class="fa-solid fa-calendar-days text-indigo-600 mr-2"></i> Monthly Full Grid View
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Select a month to see whole month grids. Red cross marks indicate days food was not taken.</p>
+                            </div>
+                            <div class="w-full sm:w-auto">
+                                <input type="month" id="userMonthPicker" onchange="loadUserMonthlyGridView()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 font-bold"><i class="fa-solid fa-check text-[10px]"></i></span>
+                                <span>Meal Taken</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="w-4 h-4 rounded bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-600 font-bold"><i class="fa-solid fa-xmark text-[10px]"></i></span>
+                                <span>Not Taken / Red Cross</span>
+                            </div>
+                        </div>
+
+                        <!-- Whole Month Grid Container -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                            <div id="monthlyGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+
+    </div>
+
+    <script>
+        const USERS = [
+            { username: 'admin', role: 'manager', name: 'Restaurant Manager' },
+            { username: 'user1', role: 'user', name: 'User One' },
+            { username: 'user2', role: 'user', name: 'User Two' }
+        ];
+
+        let currentUser = null;
+
+        function getTodayString() {
+            const d = new Date();
+            return d.toISOString().split('T')[0];
+        }
+
+        function getCurrentYearMonthString() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            return `${year}-${month}`;
+        }
+
+        if (!localStorage.getItem('mr_schedules')) localStorage.setItem('mr_schedules', JSON.stringify({}));
+        if (!localStorage.getItem('mr_selections')) localStorage.setItem('mr_selections', JSON.stringify({}));
+        if (!localStorage.getItem('mr_bills')) localStorage.setItem('mr_bills', JSON.stringify({}));
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('mr_current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            }
+            
+            const today = getTodayString();
+            document.getElementById('managerDate').value = today;
+            document.getElementById('billDate').value = today;
+            document.getElementById('userDate').value = today;
+            document.getElementById('userMonthPicker').value = getCurrentYearMonthString();
+        };
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('usernameInput').value.trim();
+            const p = document.getElementById('passwordInput').value.trim();
+
+            const found = USERS.find(x => x.username === u);
+            if (found && p === u) {
+                currentUser = found;
+                localStorage.setItem('mr_current_user', JSON.stringify(currentUser));
+                showDashboard();
+            } else {
+                alert('Invalid credentials! Try: admin/admin, user1/user1, or user2/user2');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('mr_current_user');
+            currentUser = null;
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+
+            document.getElementById('userNameDisplay').innerText = currentUser.name;
+            const badge = document.getElementById('userRoleBadge');
+            
+            if (currentUser.role === 'manager') {
+                badge.innerText = 'Manager Portal';
+                badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+                document.getElementById('managerPanel').classList.remove('hidden');
+                document.getElementById('userPanel').classList.add('hidden');
+                loadManagerSchedule();
+                loadManagerBills();
+            } else {
+                badge.innerText = 'Customer Portal';
+                badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                document.getElementById('managerPanel').classList.add('hidden');
+                document.getElementById('userPanel').classList.remove('hidden');
+                switchUserTab('daily');
+            }
+        }
+
+        function switchUserTab(tabName) {
+            const dailyBtn = document.getElementById('tabBtnDaily');
+            const monthlyBtn = document.getElementById('tabBtnMonthly');
+            const dailyView = document.getElementById('userDailySubView');
+            const monthlyView = document.getElementById('userMonthlySubView');
+
+            if (tabName === 'daily') {
+                dailyBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition shadow-sm';
+                monthlyBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+                dailyView.classList.remove('hidden');
+                monthlyView.classList.add('hidden');
+                loadUserDashboard();
+            } else {
+                monthlyBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white transition shadow-sm';
+                dailyBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+                monthlyView.classList.remove('hidden');
+                dailyView.classList.add('hidden');
+                loadUserMonthlyGridView();
+            }
+        }
+
+        /* --- MANAGER FUNCTIONS --- */
+        function loadManagerSchedule() {
+            const date = document.getElementById('managerDate').value;
+            const schedules = JSON.parse(localStorage.getItem('mr_schedules')) || {};
+            const dayData = schedules[date] || {
+                breakfast: { desc: '', price: '' },
+                lunch: { desc: '', price: '' },
+                dinner: { desc: '', price: '' }
+            };
+
+            document.getElementById('m_breakfast_desc').value = dayData.breakfast.desc || '';
+            document.getElementById('m_breakfast_price').value = dayData.breakfast.price || '';
+            document.getElementById('m_lunch_desc').value = dayData.lunch.desc || '';
+            document.getElementById('m_lunch_price').value = dayData.lunch.price || '';
+            document.getElementById('m_dinner_desc').value = dayData.dinner.desc || '';
+            document.getElementById('m_dinner_price').value = dayData.dinner.price || '';
+        }
+
+        function saveManagerSchedule() {
+            const date = document.getElementById('managerDate').value;
+            if (!date) return alert('Please select a date');
+
+            const schedules = JSON.parse(localStorage.getItem('mr_schedules')) || {};
+            schedules[date] = {
+                breakfast: { desc: document.getElementById('m_breakfast_desc').value, price: parseFloat(document.getElementById('m_breakfast_price').value) || 0 },
+                lunch: { desc: document.getElementById('m_lunch_desc').value, price: parseFloat(document.getElementById('m_lunch_price').value) || 0 },
+                dinner: { desc: document.getElementById('m_dinner_desc').value, price: parseFloat(document.getElementById('m_dinner_price').value) || 0 }
+            };
+
+            localStorage.setItem('mr_schedules', JSON.stringify(schedules));
+            alert('Menu & Prices saved successfully for ' + date);
+            loadManagerBills();
+        }
+
+        function loadManagerBills() {
+            const date = document.getElementById('billDate').value;
+            const schedules = JSON.parse(localStorage.getItem('mr_schedules')) || {};
+            const selections = JSON.parse(localStorage.getItem('mr_selections')) || {};
+            const bills = JSON.parse(localStorage.getItem('mr_bills')) || {};
+            const daySchedule = schedules[date] || { breakfast: {price:0}, lunch: {price:0}, dinner: {price:0} };
+
+            const tbody = document.getElementById('managerBillingTableBody');
+            tbody.innerHTML = '';
+
+            const regularUsers = USERS.filter(u => u.role === 'user');
+            regularUsers.forEach(user => {
+                const userKey = `${date}_${user.username}`;
+                const userChoice = selections[userKey] || { breakfast: false, lunch: false, dinner: false };
+                
+                let calculatedCost = 0;
+                if (userChoice.breakfast) calculatedCost += daySchedule.breakfast.price;
+                if (userChoice.lunch) calculatedCost += daySchedule.lunch.price;
+                if (userChoice.dinner) calculatedCost += daySchedule.dinner.price;
+
+                const existingFinalBill = bills[userKey] !== undefined ? bills[userKey] : calculatedCost;
+
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-800">${user.name} <span class="text-xs text-slate-400 font-normal">(@${user.username})</span></td>
+                    <td class="py-3 px-4 text-slate-600">${calculatedCost.toFixed(2)} BDT</td>
+                    <td class="py-3 px-4">
+                        <input type="number" step="0.01" id="bill_val_${user.username}" value="${existingFinalBill}" class="w-32 px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                    </td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="saveUserBill('${date}', '${user.username}')" class="bg-slate-800 hover:bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
+                            Save Bill
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveUserBill(date, username) {
+            const valInput = document.getElementById(`bill_val_${username}`).value;
+            const finalVal = parseFloat(valInput) || 0;
+
+            const bills = JSON.parse(localStorage.getItem('mr_bills')) || {};
+            const userKey = `${date}_${username}`;
+            bills[userKey] = finalVal;
+
+            localStorage.setItem('mr_bills', JSON.stringify(bills));
+            alert(`Bill updated for @${username} on ${date}`);
+        }
+
+        /* --- USER FUNCTIONS --- */
+        function loadUserDashboard() {
+            const date = document.getElementById('userDate').value;
+            const schedules = JSON.parse(localStorage.getItem('mr_schedules')) || {};
+            const selections = JSON.parse(localStorage.getItem('mr_selections')) || {};
+            const daySchedule = schedules[date] || {
+                breakfast: { desc: 'No menu declared', price: 0 },
+                lunch: { desc: 'No menu declared', price: 0 },
+                dinner: { desc: 'No menu declared', price: 0 }
+            };
+
+            const userKey = `${date}_${currentUser.username}`;
+            const userChoice = selections[userKey] || { breakfast: false, lunch: false, dinner: false };
+
+            const container = document.getElementById('userMealCards');
+            const slots = [
+                { key: 'breakfast', title: 'Breakfast', icon: 'fa-mug-hot', color: 'amber', data: daySchedule.breakfast },
+                { key: 'lunch', title: 'Lunch', icon: 'fa-sun', color: 'orange', data: daySchedule.lunch },
+                { key: 'dinner', title: 'Dinner', icon: 'fa-moon', color: 'indigo', data: daySchedule.dinner }
+            ];
+
+            container.innerHTML = '';
+            slots.forEach(slot => {
+                const isChecked = userChoice[slot.key] ? 'checked' : '';
+                const card = document.createElement('div');
+                card.className = `bg-white p-5 rounded-2xl border ${isChecked ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-200'} shadow-sm transition flex flex-col justify-between`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center">
+                                <i class="fa-solid ${slot.icon} text-${slot.color}-500 mr-1.5 text-sm"></i> ${slot.title}
+                            </span>
+                            <span class="text-sm font-bold text-slate-900">${(slot.data.price || 0).toFixed(2)} BDT</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-800 mb-4">${slot.data.desc || 'No items listed yet'}</p>
+                    </div>
+                    <label class="flex items-center space-x-3 pt-3 border-t border-slate-100 cursor-pointer select-none">
+                        <input type="checkbox" ${isChecked} onchange="toggleMealSelection('${date}', '${slot.key}', this.checked)" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                        <span class="text-xs font-semibold text-slate-700">I want this meal</span>
+                    </label>
+                `;
+                container.appendChild(card);
+            });
+
+            loadUserLogsAndMonthly(date);
+        }
+
+        function toggleMealSelection(date, slotKey, isChecked) {
+            const selections = JSON.parse(localStorage.getItem('mr_selections')) || {};
+            const userKey = `${date}_${currentUser.username}`;
+            
+            if (!selections[userKey]) {
+                selections[userKey] = { breakfast: false, lunch: false, dinner: false };
+            }
+            selections[userKey][slotKey] = isChecked;
+            localStorage.setItem('mr_selections', JSON.stringify(selections));
+            loadUserDashboard();
+        }
+
+        function loadUserLogsAndMonthly(selectedDate) {
+            const schedules = JSON.parse(localStorage.getItem('mr_schedules')) || {};
+            const selections = JSON.parse(localStorage.getItem('mr_selections')) || {};
+            const bills = JSON.parse(localStorage.getItem('mr_bills')) || {};
+
+            const dObj = new Date(selectedDate);
+            const year = dObj.getFullYear();
+            const month = dObj.getMonth();
+            const currentDayNum = dObj.getDate();
+
+            document.getElementById('currentMonthLabel').innerText = dObj.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            const logContainer = document.getElementById('userDailyLogContainer');
+            logContainer.innerHTML = '';
+
+            let tableRowsData = [];
+            let grandTotal = 0;
+            let hasLogs = false;
+
+            for (let day = 1; day <= currentDayNum; day++) {
+                const formattedDay = String(day).padStart(2, '0');
+                const formattedMonth = String(month + 1).padStart(2, '0');
+                const dateStr = `${year}-${formattedMonth}-${formattedDay}`;
+
+                const daySch = schedules[dateStr];
+                const userChoice = selections[`${dateStr}_${currentUser.username}`];
+                
+                if (daySch || userChoice) {
+                    hasLogs = true;
+                    let bCost = (userChoice?.breakfast && daySch?.breakfast) ? daySch.breakfast.price : 0;
+                    let lCost = (userChoice?.lunch && daySch?.lunch) ? daySch.lunch.price : 0;
+                    let dCost = (userChoice?.dinner && daySch?.dinner) ? daySch.dinner.price : 0;
+                    let dayCalcTotal = bCost + lCost + dCost;
+
+                    const finalBillKey = `${dateStr}_${currentUser.username}`;
+                    let finalDayBill = bills[finalBillKey] !== undefined ? bills[finalBillKey] : dayCalcTotal;
+                    grandTotal += finalDayBill;
+
+                    tableRowsData.push({
+                        date: dateStr,
+                        breakfast: bCost,
+                        lunch: lCost,
+                        dinner: dCost,
+                        totalDaily: dayCalcTotal,
+                        finalBill: finalDayBill
+                    });
+
+                    let itemsSummary = [];
+                    if (bCost > 0) itemsSummary.push(`Breakfast: ${daySch.breakfast.desc} (${bCost} BDT)`);
+                    if (lCost > 0) itemsSummary.push(`Lunch: ${daySch.lunch.desc} (${lCost} BDT)`);
+                    if (dCost > 0) itemsSummary.push(`Dinner: ${daySch.dinner.desc} (${dCost} BDT)`);
+
+                    const logItem = document.createElement('div');
+                    logItem.className = `p-3.5 rounded-xl border ${dateStr === selectedDate ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-200'} text-xs space-y-1.5`;
+                    logItem.innerHTML = `
+                        <div class="flex items-center justify-between font-bold text-slate-800">
+                            <span><i class="fa-regular fa-calendar mr-1 text-indigo-600"></i> ${dateStr}</span>
+                            <span class="text-emerald-600">Final Bill: ${finalDayBill.toFixed(2)} BDT <span class="text-slate-400 font-normal">(Calc: ${dayCalcTotal.toFixed(2)} BDT)</span></span>
+                        </div>
+                        <p class="text-slate-500">${itemsSummary.length > 0 ? itemsSummary.join(' | ') : 'No meals selected for this day'}</p>
+                    `;
+                    logContainer.appendChild(logItem);
+                }
+            }
+
+            if (!hasLogs) {
+                logContainer.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">No activity records found for this billing cycle period.</p>`;
+            }
+
+            const tableEl = document.getElementById('monthlyStatementTable');
+            if (!hasLogs) {
+                tableEl.innerHTML = `<tr><td class="p-4 text-xs text-slate-400 italic">No table data available for current selection range.</td></tr>`;
+                document.getElementById('grandTotalDisplay').innerText = `0.00 BDT`;
+                return;
+            }
+
+            let theadHTML = `
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                    <th class="py-3 px-4 border-r border-slate-200">Date</th>
+                    <th class="py-3 px-4 text-center border-r border-slate-200">Breakfast</th>
+                    <th class="py-3 px-4 text-center border-r border-slate-200">Lunch</th>
+                    <th class="py-3 px-4 text-center border-r border-slate-200">Dinner</th>
+                    <th class="py-3 px-4 text-center border-r border-slate-200">Total Daily Amount</th>
+                    <th class="py-3 px-4 text-center">Final Bill</th>
+                </tr>
+            `;
+
+            let tbodyHTML = '';
+            tableRowsData.forEach((row, idx) => {
+                const isSelected = row.date === selectedDate;
+                tbodyHTML += `
+                    <tr class="border-b border-slate-100 ${isSelected ? 'bg-indigo-50/40 font-semibold text-indigo-900' : 'hover:bg-slate-50'}">
+                        <td class="py-3 px-4 border-r border-slate-200 font-semibold text-slate-800">${row.date}</td>
+                        <td class="py-3 px-4 text-center border-r border-slate-100">${row.breakfast.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-center border-r border-slate-100">${row.lunch.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-center border-r border-slate-100">${row.dinner.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-center border-r border-slate-100 font-bold">${row.totalDaily.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-center font-extrabold text-emerald-600">${row.finalBill.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            tableEl.innerHTML = `<thead>${theadHTML}</thead><tbody>${tbodyHTML}</tbody>`;
+            document.getElementById('grandTotalDisplay').innerText = `${grandTotal.toFixed(2)} BDT`;
+        }
+
+        /* --- MONTHLY GRID VIEW WITH RED CROSS FOR UNSELECTED MEALS --- */
+        function loadUserMonthlyGridView() {
+            const monthPickerVal = document.getElementById('userMonthPicker').value;
+            if (!monthPickerVal) return;
+
+            const [yearStr, monthStr] = monthPickerVal.split('-');
+            const year = parseInt(yearStr);
+            const month = parseInt(monthStr) - 1;
+
+            const selections = JSON.parse(localStorage.getItem('mr_selections')) || {};
+            const container = document.getElementById('monthlyGridContainer');
+            container.innerHTML = '';
+
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let day = 1; day <= totalDays; day++) {
+                const formattedDay = String(day).padStart(2, '0');
+                const formattedMonth = String(month + 1).padStart(2, '0');
+                const dateStr = `${year}-${formattedMonth}-${formattedDay}`;
+
+                const userKey = `${dateStr}_${currentUser.username}`;
+                const userChoice = selections[userKey] || { breakfast: false, lunch: false, dinner: false };
+
+                const bTaken = userChoice.breakfast;
+                const lTaken = userChoice.lunch;
+                const dTaken = userChoice.dinner;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="font-bold text-slate-800 text-sm"><i class="fa-regular fa-calendar text-indigo-600 mr-1.5"></i> ${dateStr}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div class="p-2 rounded-lg border ${bTaken ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-600'} flex flex-col items-center justify-center space-y-1">
+                            <span class="font-semibold text-[10px] text-slate-500 uppercase">B-fast</span>
+                            ${bTaken ? '<span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center font-bold"><i class="fa-solid fa-check"></i></span>' : '<span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center font-bold"><i class="fa-solid fa-xmark text-rose-600"></i></span>'}
+                        </div>
+                        <div class="p-2 rounded-lg border ${lTaken ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-600'} flex flex-col items-center justify-center space-y-1">
+                            <span class="font-semibold text-[10px] text-slate-500 uppercase">Lunch</span>
+                            ${lTaken ? '<span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center font-bold"><i class="fa-solid fa-check"></i></span>' : '<span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center font-bold"><i class="fa-solid fa-xmark text-rose-600"></i></span>'}
+                        </div>
+                        <div class="p-2 rounded-lg border ${dTaken ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-600'} flex flex-col items-center justify-center space-y-1">
+                            <span class="font-semibold text-[10px] text-slate-500 uppercase">Dinner</span>
+                            ${dTaken ? '<span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center font-bold"><i class="fa-solid fa-check"></i></span>' : '<span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center font-bold"><i class="fa-solid fa-xmark text-rose-600"></i></span>'}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+    </script>
+</body>
+</html>
